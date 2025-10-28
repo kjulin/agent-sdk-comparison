@@ -42,28 +42,33 @@ function parseTime(time: string): { hours: number; minutes: number } {
   return { hours, minutes };
 }
 
-export function next(
+export function nextWeek(
   day: DayOfWeek,
   time: string,
   duration: string
 ): { start: Date; end: Date } {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const currentDayOfWeek = today.getDay();
-  const targetDayOfWeek = dayMap[day];
 
-  // Calculate days until next occurrence of target day
-  let daysUntil = targetDayOfWeek - currentDayOfWeek;
-  if (daysUntil <= 0) {
-    daysUntil += 7;
+  // Calculate next Monday
+  const currentDay = today.getDay();
+  const daysUntilMonday = currentDay === 0 ? 1 : (8 - currentDay) % 7;
+  const nextMonday = new Date(today.getTime() + daysUntilMonday * 24 * 60 * 60 * 1000);
+
+  // Calculate target day in next week
+  const targetDayOfWeek = dayMap[day];
+  const mondayDayOfWeek = 1;
+  let daysFromMonday = targetDayOfWeek - mondayDayOfWeek;
+  if (daysFromMonday < 0) {
+    daysFromMonday += 7;
   }
 
   const { hours, minutes } = parseTime(time);
   const durationMinutes = parseDuration(duration);
 
   const start = new Date(
-    today.getTime() +
-    daysUntil * 24 * 60 * 60 * 1000 +
+    nextMonday.getTime() +
+    daysFromMonday * 24 * 60 * 60 * 1000 +
     hours * 60 * 60 * 1000 +
     minutes * 60 * 1000
   );

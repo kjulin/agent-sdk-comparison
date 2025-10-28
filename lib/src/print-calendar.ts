@@ -3,21 +3,28 @@ import { Calendar, CalendarEvent } from './types';
 export const printCalendar = async (calendar: Calendar) => {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+  // Calculate next Monday
+  const currentDay = today.getDay();
+  const daysUntilMonday = currentDay === 0 ? 1 : (8 - currentDay) % 7;
+  const nextMonday = new Date(today.getTime() + daysUntilMonday * 24 * 60 * 60 * 1000);
+
+  // Calculate the following Sunday (7 days from Monday)
+  const followingSunday = new Date(nextMonday.getTime() + 7 * 24 * 60 * 60 * 1000);
 
   // Get all events from all calendars
   const calendars = await calendar.listCalendars();
   const allEvents: CalendarEvent[] = [];
 
   for (const cal of calendars) {
-    const events = await calendar.list(cal.id, today, nextWeek);
+    const events = await calendar.list(cal.id, nextMonday, followingSunday);
     allEvents.push(...events);
   }
 
-  // Create 7 days starting from today
+  // Create 7 days starting from next Monday
   const days: Date[] = [];
   for (let i = 0; i < 7; i++) {
-    days.push(new Date(today.getTime() + i * 24 * 60 * 60 * 1000));
+    days.push(new Date(nextMonday.getTime() + i * 24 * 60 * 60 * 1000));
   }
 
   // Define time slots (8 AM to 7 PM)

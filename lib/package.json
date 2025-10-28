@@ -7,7 +7,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "print-calendar": "tsx src/print-calendar.ts"
+    "print-calendar": "tsx src/print-calendar-script.ts"
   },
   "keywords": [],
   "author": "",
